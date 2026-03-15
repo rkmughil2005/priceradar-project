@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PriceRadar — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/global.css"/>
+<style>
+.grecaptcha-badge { visibility: hidden !important; }
+html, body { height: 100%; }
+body { display: flex; min-height: 100vh; overflow: hidden; }
+
+/* Background */
+.bg-noise {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.bg-orb1 { position: fixed; top: -300px; left: -200px; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(37,99,235,.07) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+.bg-orb2 { position: fixed; bottom: -200px; right: -100px; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(16,185,129,.04) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+
+/* LEFT */
+.panel-left {
+  width: 48%; background: var(--s1); border-right: 1px solid var(--b1);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 3rem; position: relative; z-index: 1; overflow: hidden;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.brand-icon svg { width: 18px; height: 18px; color: #fff; }
+.brand-name { font-size: 17px; font-weight: 700; color: var(--t1); letter-spacing: -.3px; }
+
+.left-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0; }
+.left-headline { font-size: clamp(26px, 3vw, 40px); font-weight: 700; line-height: 1.15; letter-spacing: -1px; color: var(--t1); }
+.left-headline span { color: var(--accent); }
+.left-sub { font-size: 14px; color: var(--t2); margin-top: .875rem; line-height: 1.7; max-width: 360px; }
+
+.stat-row { display: flex; gap: 2rem; margin-top: 2.5rem; }
+.stat-item { }
+.stat-num { font-size: 22px; font-weight: 700; color: var(--t1); letter-spacing: -.5px; }
+.stat-label { font-size: 11px; color: var(--t3); text-transform: uppercase; letter-spacing: .8px; margin-top: 2px; }
+
+.trust-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2rem; }
+.trust-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--s2); border: 1px solid var(--b1);
+  border-radius: 6px; padding: 5px 11px; font-size: 11px; color: var(--t2); font-weight: 500;
+}
+.trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+.img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2rem; }
+.img-cell { height: 90px; border-radius: var(--r); overflow: hidden; background: var(--s2); position: relative; }
+.img-cell img { width: 100%; height: 100%; object-fit: cover; opacity: .65; filter: brightness(.9) saturate(.8); }
+.img-cell::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(5,6,10,.4), transparent); }
+
+.left-foot { font-size: 11px; color: var(--t3); }
+
+/* RIGHT */
+.panel-right {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 2rem; background: var(--bg); position: relative; z-index: 1;
+}
+.auth-card {
+  background: var(--s1); border: 1px solid var(--b1);
+  border-radius: var(--r-lg); padding: 2.25rem;
+  width: 100%; max-width: 392px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+}
+.auth-tabs { display: flex; background: var(--s2); border-radius: 8px; padding: 3px; margin-bottom: 1.75rem; }
+.auth-tab {
+  flex: 1; padding: 8px; text-align: center; border-radius: 6px;
+  font-size: 13px; font-weight: 500; cursor: pointer; color: var(--t3);
+  background: none; border: none; transition: var(--transition); font-family: inherit;
+}
+.auth-tab.active { background: var(--s3); color: var(--t1); }
+
+.auth-title { font-size: 19px; font-weight: 700; color: var(--t1); letter-spacing: -.3px; }
+.auth-sub { font-size: 13px; color: var(--t3); margin-top: 3px; margin-bottom: 1.5rem; }
+
+/* Form */
+.field { margin-bottom: .875rem; }
+.field-label { font-size: 12px; font-weight: 500; color: var(--t2); display: block; margin-bottom: 6px; }
+.input-wrap { position: relative; }
+.field-input {
+  width: 100%; padding: 10px 40px 10px 13px;
+  background: var(--bg); border: 1px solid var(--b1);
+  border-radius: var(--r-sm); color: var(--t1); font-size: 14px;
+  font-family: inherit; transition: var(--transition);
+}
+.field-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.field-input::placeholder { color: var(--t3); font-size: 13px; }
+.field-input.is-error { border-color: var(--red); }
+.toggle-pw {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  cursor: pointer; color: var(--t3); transition: var(--transition); background: none; border: none; padding: 2px;
+}
+.toggle-pw:hover { color: var(--t1); }
+.toggle-pw svg { width: 16px; height: 16px; display: block; }
+
+/* Strength bar */
+.strength-meter { margin-top: 7px; }
+.strength-bars { display: flex; gap: 4px; }
+.strength-bar { height: 3px; flex: 1; border-radius: 2px; background: var(--b1); transition: background .3s; }
+.strength-text { font-size: 11px; color: var(--t3); margin-top: 4px; }
+
+/* Row between fields */
+.between-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: .875rem; }
+.remember { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--t2); cursor: pointer; }
+.remember input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+.link-small { font-size: 12px; color: var(--accent); }
+.link-small:hover { opacity: .8; }
+
+/* Buttons */
+.btn-primary {
+  width: 100%; padding: 11px; background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r-sm); font-size: 14px; font-weight: 600;
+  font-family: inherit; cursor: pointer; transition: var(--transition);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Divider */
+.or-divider { display: flex; align-items: center; gap: 10px; margin: 1.125rem 0; }
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--b1); }
+.or-divider span { font-size: 11px; color: var(--t3); }
+
+/* Social */
+.social-buttons { display: flex; gap: 8px; }
+.btn-social {
+  flex: 1; padding: 10px 8px; background: var(--s2); border: 1px solid var(--b1);
+  border-radius: var(--r-sm); color: var(--t2); font-size: 13px; font-weight: 500;
+  font-family: inherit; cursor: pointer; transition: var(--transition);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-social:hover { border-color: var(--b2); color: var(--t1); background: var(--s3); }
+.btn-social:disabled { opacity: .5; cursor: not-allowed; }
+.btn-social img { width: 15px; height: 15px; }
+
+.card-footer { font-size: 11px; color: var(--t3); text-align: center; margin-top: .875rem; }
+.card-footer a { color: var(--accent); }
+
+/* Alerts */
+.alert { display: none; align-items: flex-start; gap: 9px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 12px; margin-bottom: .875rem; line-height: 1.5; }
+.alert.visible { display: flex; }
+.alert-error { background: var(--red-dim); border: 1px solid var(--red-brd); color: #fca5a5; }
+.alert-success { background: var(--green-dim); border: 1px solid var(--green-brd); color: #6ee7b7; }
+.alert-icon { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* OTP Screen */
+.otp-grid { display: flex; gap: 8px; justify-content: center; margin: 1.25rem 0; }
+.otp-cell {
+  width: 46px; height: 52px; text-align: center; font-size: 20px; font-weight: 700;
+  background: var(--bg); border: 1px solid var(--b1); border-radius: var(--r-sm);
+  color: var(--t1); transition: var(--transition); caret-color: var(--accent);
+}
+.otp-cell:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.otp-expire { text-align: center; font-size: 12px; color: var(--t3); }
+.otp-expire span { color: var(--accent); font-weight: 500; }
+.otp-resend { text-align: center; font-size: 12px; color: var(--t3); margin-top: .5rem; }
+.otp-resend button { background: none; border: none; color: var(--accent); font-size: 12px; cursor: pointer; font-family: inherit; }
+
+/* Spinner */
+.spinner {
+  display: inline-block; width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,.25);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .panel-left { display: none; }
+  .panel-right { width: 100%; min-height: 100dvh; align-items: flex-start; padding: 2rem 1.25rem; }
+  .auth-card { border: none; box-shadow: none; background: transparent; padding: .5rem 0; max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="bg-noise"></div>
+<div class="bg-orb1"></div>
+<div class="bg-orb2"></div>
+
+<!-- LEFT PANEL -->
+<div class="panel-left">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <span class="brand-name">PriceRadar</span>
+  </div>
+
+  <div class="left-main">
+    <div class="left-headline">Compare prices.<br><span>Buy smarter.</span></div>
+    <p class="left-sub">Track and compare product prices across Amazon, Flipkart, Meesho, Myntra, and Nykaa in real time. Make every purchase count.</p>
+
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Products</div></div>
+      <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">Platforms</div></div>
+      <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Free</div></div>
+    </div>
+
+    <div class="trust-row">
+      <div class="trust-badge"><div class="trust-dot"></div>Cloudflare WAF</div>
+      <div class="trust-badge"><div class="trust-dot"></div>SSL / TLS</div>
+      <div class="trust-badge"><div class="trust-dot"></div>2FA Security</div>
+      <div class="trust-badge"><div class="trust-dot"></div>Rate Limited</div>
+    </div>
+
+    <div class="img-grid">
+      <div class="img-cell"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=200&fit=crop&auto=format" alt="" loading="lazy"/></div>
+      <div class="img-cell"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&h=200&fit=crop&auto=format" alt="" loading="lazy"/></div>
+      <div class="img-cell"><img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=400&h=200&fit=crop&auto=format" alt="" loading="lazy"/></div>
+      <div class="img-cell"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=200&fit=crop&auto=format" alt="" loading="lazy"/></div>
+    </div>
+  </div>
+
+  <div class="left-foot">PriceRadar &copy; 2026 &middot; All rights reserved</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="panel-right">
+  <div class="auth-card">
+
+    <!-- SIGN IN VIEW -->
+    <div id="view-signin">
+      <div class="auth-title">Sign in to your account</div>
+      <div class="auth-sub">Welcome back. Enter your credentials to continue.</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('view-signin', this)">Sign In</button>
+        <button class="auth-tab" onclick="switchTab('view-register', this)">Register</button>
+      </div>
+
+      <div class="alert alert-error" id="signin-error">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="signin-error-text"></span>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input class="field-input" type="email" id="si-email" placeholder="name@company.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="input-wrap">
+          <input class="field-input" type="password" id="si-pass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()"/>
+          <button class="toggle-pw" onclick="togglePass('si-pass', this)" tabindex="-1">
+            <svg id="si-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="between-row">
+        <label class="remember"><input type="checkbox" id="si-remember"/> Remember me</label>
+        <a class="link-small" href="pages/recover.html">Forgot password?</a>
+      </div>
+
+      <button class="btn-primary" id="si-btn" onclick="signIn()">Sign In</button>
+
+      <div class="or-divider"><span>or continue with</span></div>
+      <div class="social-buttons">
+        <button class="btn-social" id="btn-google" onclick="socialLogin('Google', this)">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google"/>
+          Google
+        </button>
+        <button class="btn-social" id="btn-github" onclick="socialLogin('GitHub', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          GitHub
+        </button>
+      </div>
+      <div class="card-footer">
+        Don't have an account? <a href="#" onclick="showTab('view-register')">Register here</a>
+      </div>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="view-register" style="display:none">
+      <div class="auth-title">Create an account</div>
+      <div class="auth-sub">Start comparing prices for free today.</div>
+      <div class="auth-tabs">
+        <button class="auth-tab" onclick="switchTab('view-signin', this)">Sign In</button>
+        <button class="auth-tab active" onclick="switchTab('view-register', this)">Register</button>
+      </div>
+
+      <div class="alert alert-success" id="reg-success">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Account created. Redirecting to verification...</span>
+      </div>
+      <div class="alert alert-error" id="reg-error">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="reg-error-text"></span>
+      </div>
+
+      <div class="field"><label class="field-label">Full name</label><input class="field-input" type="text" id="reg-name" placeholder="John Smith"/></div>
+      <div class="field"><label class="field-label">Email address</label><input class="field-input" type="email" id="reg-email" placeholder="name@company.com"/></div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="input-wrap">
+          <input class="field-input" type="password" id="reg-pass" placeholder="Minimum 8 characters" oninput="measureStrength(this.value)"/>
+          <button class="toggle-pw" onclick="togglePass('reg-pass', this)" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="strength-meter">
+          <div class="strength-bars"><div class="strength-bar" id="sb1"></div><div class="strength-bar" id="sb2"></div><div class="strength-bar" id="sb3"></div><div class="strength-bar" id="sb4"></div></div>
+          <div class="strength-text" id="strength-label"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Confirm password</label>
+        <div class="input-wrap">
+          <input class="field-input" type="password" id="reg-pass2" placeholder="Repeat your password"/>
+          <button class="toggle-pw" onclick="togglePass('reg-pass2', this)" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="reg-btn" onclick="register()">Create Account</button>
+      <div class="card-footer">By creating an account you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></div>
+    </div>
+
+    <!-- 2FA VIEW -->
+    <div id="view-2fa" style="display:none">
+      <div class="auth-title">Two-factor verification</div>
+      <div class="auth-sub" id="tfa-desc">Enter the 6-digit code sent to your email address to complete sign in.</div>
+
+      <div class="otp-grid">
+        <input class="otp-cell" maxlength="1" id="otp0" oninput="otpNext(0)" onkeydown="otpBack(event,0)" inputmode="numeric"/>
+        <input class="otp-cell" maxlength="1" id="otp1" oninput="otpNext(1)" onkeydown="otpBack(event,1)" inputmode="numeric"/>
+        <input class="otp-cell" maxlength="1" id="otp2" oninput="otpNext(2)" onkeydown="otpBack(event,2)" inputmode="numeric"/>
+        <input class="otp-cell" maxlength="1" id="otp3" oninput="otpNext(3)" onkeydown="otpBack(event,3)" inputmode="numeric"/>
+        <input class="otp-cell" maxlength="1" id="otp4" oninput="otpNext(4)" onkeydown="otpBack(event,4)" inputmode="numeric"/>
+        <input class="otp-cell" maxlength="1" id="otp5" oninput="otpNext(5)" onkeydown="otpBack(event,5)" inputmode="numeric"/>
+      </div>
+      <div class="otp-expire">Code expires in <span id="otp-countdown">5:00</span></div>
+
+      <button class="btn-primary" id="otp-btn" onclick="verifyOtp()" style="margin-top:1.125rem">Verify and Continue</button>
+      <div class="otp-resend">Didn't receive a code? <button onclick="resendOtp()">Resend</button></div>
+      <div style="text-align:center;margin-top:.625rem"><button onclick="showView('view-signin')" style="background:none;border:none;font-size:12px;color:var(--t3);cursor:pointer;font-family:inherit">Back to sign in</button></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ─── State ───────────────────────────────────────
+let otpTimer = null;
+
+// ─── View Management ─────────────────────────────
+function showView(id) {
+  document.querySelectorAll('#view-signin, #view-register, #view-2fa').forEach(el => el.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+}
+
+function switchTab(viewId, btn) {
+  showView(viewId);
+  btn.closest('.auth-tabs').querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showTab(viewId) {
+  showView(viewId);
+  const tabs = document.querySelectorAll('.auth-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  if (viewId === 'view-signin') tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+}
+
+// ─── Password Visibility ─────────────────────────
+function togglePass(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isHidden = inp.type === 'password';
+  inp.type = isHidden ? 'text' : 'password';
+  btn.innerHTML = isHidden
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+}
+
+// ─── Password Strength ────────────────────────────
+function measureStrength(pw) {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
+  const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('sb' + i).style.background = i <= score ? colors[score - 1] : 'var(--b1)';
+  }
+  const lbl = document.getElementById('strength-label');
+  lbl.textContent = score > 0 ? labels[score - 1] : '';
+  lbl.style.color = score > 0 ? colors[score - 1] : 'var(--t3)';
+}
+
+// ─── Alert Helpers ───────────────────────────────
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.querySelector('span:last-child').textContent = msg;
+  el.classList.add('visible');
+}
+function hideAlert(id) { document.getElementById(id).classList.remove('visible'); }
+
+// ─── Sign In ─────────────────────────────────────
+async function signIn() {
+  const email = document.getElementById('si-email').value.trim();
+  const pass  = document.getElementById('si-pass').value;
+  const btn   = document.getElementById('si-btn');
+  hideAlert('signin-error');
+
+  if (!email || !pass) { showError('signin-error', 'Please enter your email and password.'); return; }
+  if (!isValidEmail(email)) { showError('signin-error', 'Please enter a valid email address.'); return; }
+
+  setLoading(btn, true);
+  await delay(900);
+
+  const users = getUsers();
+  const found = users.find(u => u.email === email && u.pass === pass);
+
+  setLoading(btn, false);
+
+  if (!found) {
+    showError('signin-error', 'The email or password you entered is incorrect.');
+    document.getElementById('si-pass').classList.add('is-error');
+    setTimeout(() => document.getElementById('si-pass').classList.remove('is-error'), 3000);
+    return;
+  }
+
+  saveSession(found);
+  btn.textContent = 'Signing in...';
+  btn.style.background = '#064e3b';
+  setTimeout(() => { showView('view-2fa'); startOtpTimer(); }, 700);
+}
+
+// ─── Register ────────────────────────────────────
+async function register() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const btn   = document.getElementById('reg-btn');
+  hideAlert('reg-error'); hideAlert('reg-success');
+
+  if (!name)  { showError('reg-error', 'Please enter your full name.'); return; }
+  if (!isValidEmail(email)) { showError('reg-error', 'Please enter a valid email address.'); return; }
+  if (pass.length < 8) { showError('reg-error', 'Password must be at least 8 characters long.'); return; }
+  if (pass !== pass2) { showError('reg-error', 'Passwords do not match. Please try again.'); return; }
+
+  const users = getUsers();
+  if (users.find(u => u.email === email)) { showError('reg-error', 'An account with this email already exists.'); return; }
+
+  setLoading(btn, true);
+  await delay(800);
+
+  users.push({ email, pass, name, createdAt: new Date().toISOString() });
+  localStorage.setItem('pr_users', JSON.stringify(users));
+  saveSession({ email, name });
+  setLoading(btn, false);
+
+  document.getElementById('reg-success').classList.add('visible');
+  setTimeout(() => { showView('view-2fa'); startOtpTimer(); }, 1200);
+}
+
+// ─── Social Login ─────────────────────────────────
+async function socialLogin(provider, btn) {
+  btn.disabled = true;
+  const other = provider === 'Google' ? document.getElementById('btn-github') : document.getElementById('btn-google');
+  other.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span>&nbsp;Connecting...`;
+
+  await delay(1200);
+
+  saveSession({ email: provider.toLowerCase() + '@priceradar.in', name: provider + ' User' });
+  btn.innerHTML = 'Connected';
+  btn.style.color = 'var(--green)';
+  setTimeout(() => { showView('view-2fa'); startOtpTimer(); }, 500);
+}
+
+// ─── OTP ──────────────────────────────────────────
+function otpNext(i) {
+  if (document.getElementById('otp' + i).value && i < 5) document.getElementById('otp' + (i + 1)).focus();
+  if (i === 5 && document.getElementById('otp5').value) {
+    const code = [0,1,2,3,4,5].map(j => document.getElementById('otp' + j).value).join('');
+    if (code.length === 6) verifyOtp();
+  }
+}
+function otpBack(e, i) {
+  if (e.key === 'Backspace' && !document.getElementById('otp' + i).value && i > 0) document.getElementById('otp' + (i - 1)).focus();
+}
+
+function startOtpTimer() {
+  clearInterval(otpTimer);
+  let secs = 300;
+  updateOtpDisplay(secs);
+  otpTimer = setInterval(() => {
+    secs--;
+    updateOtpDisplay(secs);
+    if (secs <= 0) clearInterval(otpTimer);
+  }, 1000);
+  setTimeout(() => document.getElementById('otp0').focus(), 100);
+}
+
+function updateOtpDisplay(secs) {
+  const el = document.getElementById('otp-countdown');
+  if (!el) return;
+  const m = Math.floor(secs / 60), s = secs % 60;
+  el.textContent = secs > 0 ? `${m}:${s < 10 ? '0' : ''}${s}` : 'Expired';
+}
+
+async function verifyOtp() {
+  const code = [0,1,2,3,4,5].map(i => document.getElementById('otp' + i).value).join('');
+  if (code.length < 6) return;
+  const btn = document.getElementById('otp-btn');
+  setLoading(btn, true, 'Verifying...');
+  clearInterval(otpTimer);
+  await delay(700);
+  window.location.href = 'pages/dashboard.html';
+}
+
+function resendOtp() {
+  [0,1,2,3,4,5].forEach(i => document.getElementById('otp' + i).value = '');
+  startOtpTimer();
+  document.getElementById('otp0').focus();
+  const desc = document.getElementById('tfa-desc');
+  const original = desc.textContent;
+  desc.textContent = 'A new verification code has been sent.';
+  desc.style.color = 'var(--green)';
+  setTimeout(() => { desc.textContent = original; desc.style.color = ''; }, 4000);
+}
+
+// ─── Utilities ────────────────────────────────────
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function getUsers() { return JSON.parse(localStorage.getItem('pr_users') || '[]'); }
+function saveSession(u) { sessionStorage.setItem('pr_session', JSON.stringify({ email: u.email, name: u.name, ts: Date.now() })); }
+function setLoading(btn, loading, text) {
+  if (loading) {
+    btn.dataset.orig = btn.innerHTML;
+    btn.innerHTML = `<span class="spinner"></span>&nbsp;${text || 'Please wait...'}`;
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn.dataset.orig || btn.innerHTML;
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
